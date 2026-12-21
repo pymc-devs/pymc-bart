@@ -1,5 +1,6 @@
 import numpy as np
 import pymc as pm
+import pymc.dims as pmd
 import pytest
 from bartrs import PGBART
 from numpy.testing import assert_almost_equal
@@ -254,6 +255,38 @@ def test_mutable_named_dim():
         mu = pmb.BART("mu", X=x, Y=Y, m=10, dims="obs")
         pm.Normal("y", mu=mu, sigma=1.0, observed=Y, dims="obs")
         idata = pm.sample(tune=20, draws=20, chains=1)
+
+
+def test_dims_bart():
+    """BART in a pymc.dims model: X aligned by name, parallel sampling, new data."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(50, 2))
+    Y = rng.normal(size=50)
+
+    with pm.Model(coords={"obs": np.arange(50), "feature": ["a", "b"]}) as model:
+        # Features first: read by position, X would have 2 observations
+        x = pmd.Data("x", X.T, dims=("feature", "obs"))
+        y_obs = pmd.Data("y_obs", Y, dims="obs")
+        mu = pmb.dims.BART("mu", X=x, Y=Y, m=10, dims="obs")
+        # pm, not pmd: free pymc.dims variables next to BART need pymc-devs/pymc#8737
+        sigma = pm.HalfNormal("sigma", 1.0)
+        pmd.Normal("y", mu=mu, sigma=sigma, observed=y_obs)
+        # spawn: each worker rebuilds the model logp and needs pymc.dims registered to do it
+        idata = pm.sample(tune=20, draws=20, chains=2, cores=2, mp_ctx="spawn", random_seed=3415)
+        pm.set_data({"x": X[:3].T, "y_obs": Y[:3]}, coords={"obs": np.arange(3)})
+        ppc = pm.sample_posterior_predictive(idata, sample_vars=["mu"])
+
+    # Only PGBART reports it: BART was not handed to NUTS
+    assert "variable_inclusion" in idata.sample_stats
+    assert ppc.posterior_predictive["mu"].shape == (2, 20, 3)
+
+
+def test_dims_bart_single_dim():
+    # Without the check, two dims silently build a BART with one output per observation
+    X = pmd.as_xtensor(np.ones((10, 2)), dims=("obs", "feature"))
+    with pytest.raises(ValueError, match="exactly one dim"):
+        with pm.Model():
+            pmb.dims.BART("mu", X=X, Y=np.ones(10), dims=("obs", "feature"))
 
 
 @pytest.mark.parametrize(
