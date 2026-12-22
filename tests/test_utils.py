@@ -42,7 +42,7 @@ class TestUtils:
             {"instances": 2},
             {"var_idx": [0], "smooth": False, "color": "k"},
             {"grid": (1, 2), "sharey": "none", "alpha": 1},
-            {"var_discrete": [0]},
+            {"var_idx": [2], "var_discrete": [2]},
         ],
     )
     def test_ice(self, kwargs):
