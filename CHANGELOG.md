@@ -1,3 +1,26 @@
+<a id="0.14.0"></a>
+# [0.14.0](https://github.com/pymc-devs/pymc-bart/releases/tag/0.14.0) - 2026-12-22
+
+## What's Changed
+* Add optional rug to plot_pdp by [@kushagra240](https://github.com/kushagra240) in [#291](https://github.com/pymc-devs/pymc-bart/pull/291)
+* Restore example bibliography resolution by [@leninworld](https://github.com/leninworld) in [#293](https://github.com/pymc-devs/pymc-bart/pull/293)
+* Validate X and Y input shapes in BART (fixes [#177](https://github.com/pymc-devs/pymc-bart/issues/177)) by [@kushagra240](https://github.com/kushagra240) in [#295](https://github.com/pymc-devs/pymc-bart/pull/295)
+* Add `pymc_bart.dims.BART` for `pymc.dims` models by [@juanitorduz](https://github.com/juanitorduz) in [#301](https://github.com/pymc-devs/pymc-bart/pull/301)
+* Draw discrete ICE instances as dashed lines by [@leninworld](https://github.com/leninworld) in [#298](https://github.com/pymc-devs/pymc-bart/pull/298)
+* Validate split_prior and split_rules length in BART by [@leninworld](https://github.com/leninworld) in [#300](https://github.com/pymc-devs/pymc-bart/pull/300)
+* Fix posterior predictive sampling for one-row X and multi-output BART by [@RaphaelFakhri](https://github.com/RaphaelFakhri) in [#297](https://github.com/pymc-devs/pymc-bart/pull/297)
+
+
+## New Contributors
+* [@kushagra240](https://github.com/kushagra240) made their first contribution in [#291](https://github.com/pymc-devs/pymc-bart/pull/291)
+* [@leninworld](https://github.com/leninworld) made their first contribution in [#293](https://github.com/pymc-devs/pymc-bart/pull/293)
+* [@RaphaelFakhri](https://github.com/RaphaelFakhri) made their first contribution in [#297](https://github.com/pymc-devs/pymc-bart/pull/297)
+
+**Full Changelog**: https://github.com/pymc-devs/pymc-bart/compare/0.13.1...0.14.0
+
+[Changes][0.14.0]
+
+
 <a id="0.13.1"></a>
 # [0.13.1](https://github.com/pymc-devs/pymc-bart/releases/tag/0.13.1) - 2026-08-16
 
@@ -522,6 +545,7 @@
 [Changes][0.0.3]
 
 
+[0.14.0]: https://github.com/pymc-devs/pymc-bart/compare/0.13.1...0.14.0
 [0.13.1]: https://github.com/pymc-devs/pymc-bart/compare/0.13.0...0.13.1
 [0.13.0]: https://github.com/pymc-devs/pymc-bart/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/pymc-devs/pymc-bart/compare/0.11.0...0.12.0
