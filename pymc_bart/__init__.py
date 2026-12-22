@@ -46,4 +46,4 @@ __all__ = [
     "vi_to_kulprit",
 ]
 
-__version__ = "0.13.1"
+__version__ = "0.14.0"
