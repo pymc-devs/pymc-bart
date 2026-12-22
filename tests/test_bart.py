@@ -307,10 +307,30 @@ def test_bart_input_validation(x_shape, y_shape, match_err):
             pmb.BART("mu", X=X, Y=Y)
 
 
-def test_bart_input_validation_valid():
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.parametrize(
+    "parameter, values",
+    [
+        ("split_prior", [1, 1]),
+        ("split_prior", [1, 1, 1, 1]),
+        ("split_rules", ["ContinuousSplit"]),
+        ("split_rules", ["ContinuousSplit"] * 4),
+    ],
+)
+def test_bart_split_parameter_validation(parameter, values, shared):
+    X = np.ones((10, 3), dtype=int)
+    with pm.Model():
+        if shared:
+            X = pm.Data("X", X)
+        with pytest.raises(ValueError, match=f"{parameter} must have one"):
+            pmb.BART("mu", X=X, Y=np.ones(10), **{parameter: values})
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"split_prior": [], "split_rules": []}])
+def test_bart_input_validation_valid(kwargs):
     X = np.ones((10, 2))
     Y = np.ones(10)
 
     with pm.Model():
-        mu = pmb.BART("mu", X=X, Y=Y)
+        mu = pmb.BART("mu", X=X, Y=Y, **kwargs)
     assert mu is not None
