@@ -18,6 +18,7 @@ if bartrs:
     pass
 
 
+from pymc_bart import dims
 from pymc_bart.bart import BART
 from pymc_bart.utils import (
     compute_variable_importance,
@@ -34,6 +35,7 @@ from pymc_bart.utils import (
 __all__ = [
     "BART",
     "compute_variable_importance",
+    "dims",
     "get_variable_inclusion",
     "plot_convergence",
     "plot_ice",
