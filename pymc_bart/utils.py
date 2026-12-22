@@ -290,16 +290,8 @@ def plot_ice(
             else:
                 p_di = p_d[:, :, s_i]
             if var in var_discrete:
-                unique_x, inverse, counts = np.unique(
-                    new_x, return_inverse=True, return_counts=True
-                )
-                p_di_unique = np.zeros((p_di.shape[0], unique_x.size))
-                np.add.at(
-                    p_di_unique,
-                    (np.arange(p_di.shape[0])[:, None], inverse),
-                    p_di,
-                )
-                p_di_unique /= counts
+                unique_x, idx = np.unique(new_x, return_index=True)
+                p_di_unique = p_di[:, idx]
                 axes[count].plot(
                     unique_x,
                     p_di_unique.mean(0),
