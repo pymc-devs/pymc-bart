@@ -134,17 +134,24 @@ class BART(Distribution):
         manager = Manager()
         instance_all_trees = manager.list()
 
+        # Casting integer pm.Data to float can turn the shared variable into a symbolic expression.
+        original_X = X
         X, Y = preprocess_xy(X, Y)
 
         split_prior = np.array([]) if split_prior is None else np.asarray(split_prior)
-        n_features = X.type.shape[1] if isinstance(X, TensorVariable) else X.shape[1]
+        if isinstance(original_X, TensorSharedVariable):
+            n_features = original_X.get_value(borrow=True).shape[1]
+        elif isinstance(X, TensorVariable):
+            n_features = X.type.shape[1]
+        else:
+            n_features = X.shape[1]
         if isinstance(n_features, int):
             if split_prior.size and split_prior.size != n_features:
                 raise ValueError(
                     f"split_prior must have one value per column of X ({n_features}), "
                     f"but got {split_prior.size}."
                 )
-            if split_rules is not None and len(split_rules) != n_features:
+            if split_rules and len(split_rules) != n_features:
                 raise ValueError(
                     f"split_rules must have one rule per column of X ({n_features}), "
                     f"but got {len(split_rules)}."
