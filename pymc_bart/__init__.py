@@ -18,7 +18,6 @@ if bartrs:
     pass
 
 
-# Eager: PGBART rebuilds the model logp in spawned workers, which need pymc.dims registered.
 from pymc_bart import dims
 from pymc_bart.bart import BART
 from pymc_bart.utils import (
