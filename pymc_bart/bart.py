@@ -16,6 +16,7 @@
 
 import warnings
 from multiprocessing import Manager
+from weakref import finalize
 
 import numpy as np
 import numpy.typing as npt
@@ -23,6 +24,7 @@ import pytensor.tensor as pt
 from pandas import DataFrame, Series
 from pymc.distributions.distribution import Distribution, _support_point
 from pymc.logprob.abstract import _logprob
+from pymc.model.core import modelcontext
 from pytensor.tensor.random.op import RandomVariable
 from pytensor.tensor.sharedvar import TensorSharedVariable
 from pytensor.tensor.variable import TensorVariable
@@ -132,10 +134,6 @@ class BART(Distribution):
                 "Options linear and mix are experimental and still not well tested\n"
                 + "Use with caution."
             )
-        # Create a unique manager list for each BART instance
-        manager = Manager()
-        instance_all_trees = manager.list()
-
         # Casting integer pm.Data to float can turn the shared variable into a symbolic expression.
         original_X = X
         X, Y = preprocess_xy(X, Y)
@@ -158,6 +156,16 @@ class BART(Distribution):
                     f"split_rules must have one rule per column of X ({n_features}), "
                     f"but got {len(split_rules)}."
                 )
+
+        # Each BART variable needs a separate shared list so parallel chains can store their trees.
+        # Generated BART operator classes are registered globally and can outlive their model, so
+        # tying shutdown to the operator or proxy would leave the manager process running. Keep the
+        # proxy usable for posterior prediction while the model exists, and stop its manager when
+        # the model is collected.
+        model = modelcontext(kwargs.get("model"))
+        manager = Manager()
+        instance_all_trees = manager.list()
+        finalize(model, manager.shutdown)
 
         bart_op_type = type(
             f"BART_{name}",
