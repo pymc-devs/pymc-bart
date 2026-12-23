@@ -84,7 +84,21 @@ class BART(Distribution):
     X : PyTensor Variable, Pandas/Polars DataFrame or Numpy array
         The covariate matrix. Must be 2-dimensional with shape (n_observations, n_features).
     Y : PyTensor Variable, Pandas/Polars DataFrame/Series, or Numpy array
-        The response vector. Must be 1-dimensional with shape (n_observations,).
+        An initialization vector for the leaf-node values. Must be 1-dimensional with shape
+        (n_observations,). ``Y`` is not treated as an observed variable. Its mean initializes the
+        sum of trees, and its standard deviation sets the initial leaf-node standard deviation to
+        ``Y.std() / sqrt(m)``. Binary ``Y`` is a special case that uses ``3 / sqrt(m)`` instead.
+        Therefore, ``Y`` should be on the same scale as the BART variable. For a BART variable
+        used as a likelihood's location parameter, the observed response (transformed to the
+        BART variable's scale when necessary) is usually a good choice.
+
+        When multiple BART variables model different likelihood parameters, each one should
+        receive a separate initialization vector representing plausible values for that parameter
+        on the BART variable's scale. In particular, passing the raw response to a BART variable
+        that models log standard deviation can substantially overestimate its initial leaf-node
+        scale. Instead, pass a length-n vector of plausible log-standard-deviation values, for
+        example estimates based on residual or domain knowledge. This vector is used only for
+        initialization; the likelihood determines the posterior.
     m : int
         Number of trees.
     response : str

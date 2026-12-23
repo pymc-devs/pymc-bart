@@ -33,7 +33,9 @@ def BART(name: str, X, Y, *args, dims, **kwargs) -> pmd.XTensorVariable:
         The covariate matrix. Must have two dims, the observation dim and the feature dim,
         in any order.
     Y : Pandas/Polars DataFrame/Series, or Numpy array
-        The response vector, with one value per observation. Symbolic values are not supported.
+        The leaf-node initialization vector, with one value per observation. It should be on the
+        same scale as the BART variable; see :class:`pymc_bart.BART` for details. Symbolic values
+        are not supported.
     dims : str
         The observation dim of ``X``. It is the only dim of the output: multiple outputs
         (``shape``, ``size``) are not supported.
