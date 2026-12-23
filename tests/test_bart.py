@@ -1,3 +1,6 @@
+import gc
+import multiprocessing
+
 import numpy as np
 import pymc as pm
 import pymc.dims as pmd
@@ -9,6 +12,41 @@ from pymc.logprob.basic import transformed_conditional_logp
 
 import pymc_bart as pmb
 from pymc_bart.utils import _decode_vi
+
+
+def test_manager_process_stops_with_model():
+    """The manager used to collect trees from parallel chains follows the model lifetime."""
+
+    def sample_model():
+        rng = np.random.default_rng(3415)
+        X = rng.normal(size=(20, 2))
+        Y = rng.normal(size=20)
+
+        with pm.Model() as model:
+            mu = pmb.BART("mu", X, Y, m=2)
+            pm.Normal("y", mu, 1, observed=Y)
+            idata = pm.sample(
+                tune=2,
+                draws=2,
+                chains=2,
+                cores=2,
+                random_seed=3415,
+                compute_convergence_checks=False,
+            )
+            ppc = pm.sample_posterior_predictive(idata, var_names=["mu"], random_seed=3415)
+
+        assert len(mu.owner.op.all_trees) == 2
+        assert ppc.posterior_predictive["mu"].shape == (2, 2, 20)
+        manager_process = mu.owner.op.all_trees._manager._process
+        assert manager_process.pid in {process.pid for process in multiprocessing.active_children()}
+        return manager_process
+
+    manager_process = sample_model()
+    gc.collect()
+    manager_process.join(timeout=5)
+
+    assert not manager_process.is_alive()
+    assert manager_process.pid not in {process.pid for process in multiprocessing.active_children()}
 
 
 def assert_moment_is_expected(model, expected, check_finite_logp=True):
